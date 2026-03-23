@@ -1,0 +1,618 @@
+<!-- 
+==================================================
+Aplikasi Point of Sale (POS) - Bugis Restaurant
+Copyright Rani Dian Aryani Rasjid 2025
+
+Dilarang menyalin, memodifikasi, memperbanyak, atau 
+mendistribusikan kode sumber ini untuk keperluan 
+Apa pun tanpa izin tertulis dari Pemegang Hak Cipta.
+==================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Bugis Restaurant - POS System (Tata Hidang Edition)</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        body { display: flex; height: 100vh; background-color: #f0fdf4; overflow: hidden; }
+        
+        :root {
+            --green-bg-dark: #062c16;
+            --green-bg-light: #064e3b;
+            --green-dark: #065f46;
+            --green-main: #047857;
+            --green-light: #10b981;
+            --gold-accent: #facc15;
+            --soft-green: #ecfdf5;
+        }
+
+        .fullscreen-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 2000; display: flex; flex-direction: column; justify-content: center; align-items: center; background: linear-gradient(135deg, var(--green-bg-light), var(--green-bg-dark)); color: white; transition: opacity 0.5s ease; }
+        .splash-content { text-align: center; animation: fadeIn 1.5s ease; }
+        
+        .splash-content img { max-width: 250px; margin-bottom: 20px; filter: drop-shadow(0px 4px 6px rgba(0,0,0,0.5)); } 
+        .splash-content h1 { color: var(--gold-accent); font-size: 48px; border: none; margin-bottom: 5px; font-weight: 800; text-shadow: 2px 2px 4px rgba(0,0,0,0.5); }
+        
+        .btn-start { background: var(--gold-accent); color: var(--green-bg-dark); font-size: 24px; padding: 15px 50px; border-radius: 50px; font-weight: 800; cursor: pointer; border: none; margin-top: 40px; transition: transform 0.2s, box-shadow 0.2s; box-shadow: 0 5px 15px rgba(0,0,0,0.4); }
+        .btn-start:hover { transform: scale(1.05); box-shadow: 0 8px 20px rgba(0,0,0,0.6); }
+
+        .login-box { background: white; padding: 40px; border-radius: 15px; text-align: center; color: #1e293b; width: 350px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); border-top: 5px solid var(--green-main); }
+        .login-box img { max-width: 150px; margin-bottom: 20px; }
+        
+        .login-box h2 { color: var(--green-main); margin-bottom: 25px; border: none; }
+        .login-box input, .login-box select { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; color: #1e293b; }
+        .login-box button { width: 100%; padding: 12px; background: var(--green-main); color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .login-box button:hover { background: var(--green-dark); }
+        .error-msg { color: #ef4444; font-size: 13px; margin-bottom: 10px; display: none; font-weight: bold; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+
+        #mainApp { display: none; width: 100%; height: 100%; }
+
+        .left-panel { width: 60%; padding: 25px; overflow-y: auto; background-color: #ffffff; box-shadow: 5px 0 15px rgba(0,0,0,0.05); z-index: 10; display: flex; flex-direction: column; }
+        .right-panel { width: 40%; background: linear-gradient(135deg, var(--green-bg-light), var(--green-bg-dark)); color: #f8fafc; padding: 25px; display: flex; flex-direction: column; overflow-y: auto; border-left: 2px solid var(--gold-accent); }
+        
+        h1 { color: var(--green-main); margin-bottom: 25px; border-bottom: 3px solid #e2e8f0; padding-bottom: 15px; font-weight: 800; font-size: 28px; display: flex; justify-content: space-between; align-items: center; }
+        .btn-logout { background: #f1f5f9; color: #ef4444; font-size: 14px; padding: 8px 15px; border: 1px solid #cbd5e1; border-radius: 6px; cursor: pointer; font-weight: bold; transition: 0.2s; }
+        
+        .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 18px; flex: 1; align-content: start; }
+        .menu-btn { padding: 20px 15px; border: none; border-radius: 12px; color: white; font-weight: 600; cursor: pointer; font-size: 15px; text-align: center; transition: all 0.2s ease; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 110px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .menu-btn:active { transform: scale(0.96); box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .menu-btn span { font-size: 13px; font-weight: 400; margin-top: 8px; opacity: 0.9; background: rgba(0,0,0,0.2); padding: 4px 10px; border-radius: 20px; }
+        
+        .btn-maroon { background: linear-gradient(135deg, var(--green-light), var(--green-main)); }
+        .btn-orange { background: linear-gradient(135deg, #d97706, #b45309); }
+
+        .info-header { display: flex; gap: 15px; margin-bottom: 20px; }
+        .header-col { display: flex; flex-direction: column; gap: 10px; flex: 1; }
+        .input-group { display: flex; align-items: center; background: #06402b; border: 1px solid #065f46; border-radius: 8px; overflow: hidden; }
+        .input-label { background: #042f1e; color: var(--gold-accent); padding: 12px; font-size: 12px; font-weight: bold; min-width: 65px; text-align: center; border-right: 1px solid #065f46; }
+        .input-group input, .input-group select { flex: 1; padding: 12px; border: none; background: transparent; color: white; font-size: 14px; outline: none; }
+        
+        .cart-container { flex: 1; background-color: rgba(0, 0, 0, 0.2); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 15px; overflow-y: auto; margin-bottom: 20px; min-height: 200px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { text-align: left; padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        th { font-size: 13px; color: #cbd5e1; text-transform: uppercase; border-bottom: 2px solid rgba(255,255,255,0.2); }
+        .text-right { text-align: right; }
+        .btn-delete { background-color: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid #ef4444; border-radius: 6px; padding: 5px 10px; cursor: pointer; font-weight: bold; transition: 0.2s; }
+        
+        .calculation-area { background-color: rgba(0, 0, 0, 0.3); padding: 15px; border-radius: 10px; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.05); }
+        .calc-row { display: flex; justify-content: space-between; margin-bottom: 10px; align-items: center; font-size: 14px; color: #cbd5e1; }
+        .calc-row input, .calc-row select { padding: 6px; border-radius: 6px; border: 1px solid #065f46; background: #06402b; color: white; outline: none; }
+        .input-diskon { width: 60px; text-align: center; }
+        .diskon-wrapper { display: flex; align-items: center; gap: 10px; }
+        .diskon-nominal { color: #f87171; font-size: 13px; }
+        .total-row { font-size: 22px; font-weight: 700; margin-top: 10px; padding-top: 10px; border-top: 2px dashed #065f46; color: var(--gold-accent); }
+        .bayar-row { color: var(--gold-accent); font-weight: 600; }
+        .bayar-row input { width: 120px; font-size: 16px; font-weight: bold; border-color: var(--gold-accent); text-align: right; }
+        .kembalian-row { font-size: 18px; font-weight: bold; }
+        
+        .action-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .action-buttons button { padding: 14px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; color: white; font-size: 14px; }
+        .btn-clear { background: #475569; }
+        .btn-history { background: #d97706; }
+        .btn-save-bill { background: #0284c7; }
+        .btn-print { background: #15803d; }
+        .btn-report { background: #6d28d9; grid-column: span 2; }
+
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(4px); justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background: #ffffff; padding: 25px; border-radius: 12px; width: 320px; text-align: center; color: #1e293b; }
+        .modal-content input { width: 100%; padding: 12px; margin: 15px 0; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 18px; text-align: center; }
+        .modal-actions { display: flex; gap: 10px; }
+        .modal-actions button { flex: 1; padding: 12px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        .btn-cancel { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+        .btn-save { background: var(--green-main); color: white; }
+
+        .modal-large .modal-content { width: 95%; max-width: 1000px; text-align: left; max-height: 90vh; overflow-y: auto; }
+        .modal-large h2 { text-align: center; margin-bottom: 20px; color: var(--green-main); text-transform: uppercase; font-weight: 800; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; }
+        .data-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; color: #1e293b; font-size: 13px; }
+        .data-table th, .data-table td { border: 1px solid #cbd5e1; padding: 10px; text-align: right; }
+        .data-table th { background-color: #f1f5f9; text-align: center; font-weight: bold; }
+        .data-table td:nth-child(1), .data-table td:nth-child(2) { text-align: left; }
+        .btn-action-small { padding: 6px 10px; background: #10b981; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+
+        @media print {
+            .left-panel, .action-buttons, .btn-delete, .input-group, #inputDiskon, .btn-cancel, .btn-print-report, .btn-end-shift, .btn-logout { display: none !important; }
+            body { background-color: white; overflow: visible; height: auto; display: block; color: black; }
+            body:not(.print-report-mode) .right-panel { width: 100%; background: none; color: black; padding: 0; border: none; }
+            body:not(.print-report-mode) .cart-container { border: none; padding: 0; box-shadow: none; margin-bottom: 10px; }
+            body:not(.print-report-mode) .calculation-area { border: none; padding: 0; background: none; color: black; margin-bottom: 0;}
+            body:not(.print-report-mode) .calc-row input, body:not(.print-report-mode) .calc-row select { border: none; background: none; color: black; appearance: none; padding: 0; text-align: right; }
+            body:not(.print-report-mode) th, body:not(.print-report-mode) td { border-bottom: 1px dashed #ccc; padding: 5px 0; color: black; }
+            body:not(.print-report-mode) .total-row { border-top: 2px dashed #000; color: black; }
+            body:not(.print-report-mode) .modal-overlay { display: none !important; }
+            
+            body:not(.print-report-mode) .info-header::before {
+                content: "================================\A    BUGIS RESTAURANT\A ================================\A Bill No : " attr(data-invoice) "\A Table   : " attr(data-meja) "\A Pax     : " attr(data-pax) "\A Cashier : " attr(data-kasir) "\A Date    : " attr(data-date) "\A Status  : " attr(data-status);
+                white-space: pre-wrap; font-weight: bold; margin-bottom: 15px; font-family: monospace; font-size: 14px; display: block; text-align: center;
+            }
+
+            body:not(.print-report-mode) .calculation-area::after {
+                content: "\A \A ================================\A Copyright Rani Dian Aryani Rasjid 2025 \A ================================";
+                white-space: pre-wrap; font-family: monospace; font-size: 12px; display: block; text-align: center; margin-top: 20px; font-weight: bold;
+            }
+
+            body.print-report-mode .right-panel { display: none !important; }
+            body.print-report-mode #reportModal { display: block !important; position: static; background: none; }
+            body.print-report-mode #reportModal .modal-content { width: 100%; max-width: 100%; padding: 0; }
+            body.print-report-mode .data-table th { background-color: #e2e8f0 !important; -webkit-print-color-adjust: exact; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="splashScreen" class="fullscreen-overlay">
+        <div class="splash-content">
+            <!-- Ini baris yang sudah saya sesuaikan dengan logo.png.png -->
+            <img src="logo.png.png" alt="Logo Bugis Restaurant"> 
+            
+            <h1>Bugis Restaurant</h1>
+            <p style="color: #cbd5e1; margin-top: 10px;">POS System - Tata Hidang Edition</p>
+            <p style="font-size: 12px; color: #94a3b8; margin-top: 20px;">&copy; 2025 Rani Dian Aryani Rasjid. All rights reserved.</p>
+            <button class="btn-start" onclick="mulaiAplikasi()">START</button>
+        </div>
+    </div>
+
+    <div id="loginScreen" class="fullscreen-overlay" style="display:none; background: rgba(6, 40, 26, 0.95);">
+        <div class="login-box">
+            <!-- Ini baris yang sudah saya sesuaikan dengan logo.png.png -->
+            <img src="logo.png.png" alt="Logo Bugis Restaurant">
+            
+            <h2>Roleplay Login</h2>
+            <div id="loginError" class="error-msg">All fields must be filled!</div>
+            
+            <input type="text" id="loginUsername" placeholder="Student Name (e.g., Andi)">
+            <select id="loginRole" onchange="ubahPlaceholderPassword()">
+                <option value="kasir">Role: Cashier</option>
+                <option value="admin">Role: Administrator</option>
+            </select>
+            <input type="password" id="loginPassword" placeholder="Password (Enter Student ID / NIM)">
+            <button onclick="prosesLogin()">START SESSION</button>
+            <p id="hintPassword" style="font-size: 11px; color: #94a3b8; margin-top: 15px;">Use your Student ID (NIM) for cashier login</p>
+            <p style="font-size: 11px; color: #64748b; margin-top: 25px; border-top: 1px solid #e2e8f0; padding-top: 15px;">Copyright Rani Dian Aryani Rasjid 2025</p>
+        </div>
+    </div>
+
+    <div id="gramasiModal" class="modal-overlay">
+        <div class="modal-content"><h3 id="modalItemName">Item</h3><p>Weight (grams)</p><input type="number" id="inputGramasi"><div class="modal-actions"><button class="btn-cancel" onclick="closeModal('gramasiModal')">Cancel</button><button class="btn-save" onclick="submitGramasi()">Save</button></div></div>
+    </div>
+    <div id="qtyModal" class="modal-overlay">
+        <div class="modal-content"><h3 id="qtyItemName">Item</h3><p>Quantity (portions)</p><input type="number" id="inputQty" value="1"><div class="modal-actions"><button class="btn-cancel" onclick="closeModal('qtyModal')">Cancel</button><button class="btn-save" onclick="submitQty()">Save</button></div></div>
+    </div>
+
+    <div id="reportModal" class="modal-overlay modal-large">
+        <div class="modal-content">
+            <h2>End of Shift Sales Report</h2>
+            <p style="text-align:center; color:#64748b; margin-top:-10px; margin-bottom:20px;" id="reportDateLabel"></p>
+            <table class="data-table">
+                <thead><tr><th>No.</th><th>Bill Number</th><th>Total Sales</th><th>Disc</th><th>Service Charge</th><th>Tax (PB1)</th><th>Total Payment</th></tr></thead>
+                <tbody id="reportTableBody"></tbody>
+                <tfoot id="reportTableFoot"></tfoot>
+            </table>
+            <p style="text-align:center; font-size:12px; color:#94a3b8; margin-bottom:15px; font-weight:600;">Copyright Rani Dian Aryani Rasjid 2025</p>
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeModal('reportModal')">Close</button>
+                <button class="btn-save" onclick="cetakLaporan()">Print Report</button>
+                <button class="btn-delete" onclick="resetShift()">End Shift & Save Archive</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="historyModal" class="modal-overlay modal-large">
+        <div class="modal-content">
+            <h2>Order Archive & Open Bills</h2>
+            <h4 style="margin-bottom: 10px; color: #f59e0b;">Unpaid Orders (Open Bills)</h4>
+            <table class="data-table" style="margin-bottom: 30px;">
+                <thead><tr><th>Table No.</th><th>Cashier</th><th>Time</th><th>Subtotal</th><th>Action</th></tr></thead>
+                <tbody id="openBillsTableBody"></tbody>
+            </table>
+            <h4 style="margin-bottom: 10px; color: #10b981;">Today's Paid Transaction History</h4>
+            <table class="data-table">
+                <thead><tr><th>Invoice</th><th>Table</th><th>Time</th><th>Grand Total</th></tr></thead>
+                <tbody id="historyTableBody"></tbody>
+            </table>
+            <div class="modal-actions" style="justify-content: flex-end;">
+                <button class="btn-cancel" onclick="closeModal('historyModal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="mainApp">
+        <div class="left-panel">
+            <h1>Bugis Restaurant Menu <button class="btn-logout" onclick="prosesLogout()">End Session</button></h1>
+            <div class="menu-grid" id="menuGrid"></div>
+            <div style="margin-top: 30px; text-align: center; font-size: 12px; color: #cbd5e1; padding-top: 15px; border-top: 1px solid #f1f5f9;">
+                <strong>Copyright Rani Dian Aryani Rasjid 2025</strong> - All Rights Reserved
+            </div>
+        </div>
+
+        <div class="right-panel">
+            <div class="info-header" id="infoHeader">
+                <div class="header-col">
+                    <div class="input-group"><span class="input-label">TABLE</span><input type="text" id="noMeja" placeholder="e.g., 08"></div>
+                    <div class="input-group"><span class="input-label">PAX</span><input type="number" id="jumlahTamu" value="2"></div>
+                </div>
+                <div class="header-col">
+                    <div class="input-group"><span class="input-label">USER</span><input type="text" id="namaKasir" readonly></div>
+                </div>
+            </div>
+
+            <div class="cart-container">
+                <table>
+                    <thead><tr><th>Order Item</th><th class="text-right">Total</th><th width="30"></th></tr></thead>
+                    <tbody id="cartTableBody"></tbody>
+                </table>
+            </div>
+
+            <div class="calculation-area">
+                <div class="calc-row"><span>Subtotal</span><span id="subtotalLabel">Rp 0</span></div>
+                <div class="calc-row"><span>Discount (%)</span><div class="diskon-wrapper"><span id="diskonRupiahLabel" class="diskon-nominal">- Rp 0</span><input type="number" id="inputDiskon" class="input-diskon" value="0"></div></div>
+                <div class="calc-row"><span>Service Charge (5%)</span><span id="serviceChargeLabel">Rp 0</span></div>
+                <div class="calc-row"><span>PB1 (10%)</span><span id="pb1Label">Rp 0</span></div>
+                <div class="calc-row total-row"><span>GRAND TOTAL</span><span id="totalLabel">Rp 0</span></div>
+                
+                <div id="paymentArea">
+                    <div class="calc-row bayar-row" style="margin-top: 15px;"><span>Payment Method</span><select id="selectMetodeBayar" onchange="handleMetodeBayar()"><option>Cash</option><option>QRIS</option><option>Debit Card</option><option>Credit Card</option></select></div>
+                    <div class="calc-row bayar-row"><span>Paid Amount</span><input type="text" id="inputBayar" placeholder="0"></div>
+                    <div class="calc-row kembalian-row"><span>Change</span><span id="kembalianLabel">Rp 0</span></div>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn-clear" onclick="batalkanSemua()">CANCEL (VOID)</button>
+                <button class="btn-history" onclick="bukaHistory()">HISTORY / OPEN BILLS</button>
+                <button class="btn-save-bill" onclick="simpanOpenBill()">SAVE (OPEN BILL)</button>
+                <button class="btn-print" onclick="prosesPembayaran()">PROCESS PAYMENT</button>
+                <button class="btn-report" onclick="bukaLaporanShift()">SHIFT REPORT</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mencegah error penyimpanan lokal (agar tombol Start tidak macet)
+        let memoryDb = {};
+        function safeGet(key) {
+            try { return localStorage.getItem(key) || memoryDb[key]; }
+            catch(e) { return memoryDb[key] || null; }
+        }
+        function safeSet(key, val) {
+            try { localStorage.setItem(key, val); }
+            catch(e) { memoryDb[key] = val; }
+        }
+
+        const menuItems = [
+            { name: "Nasi Goreng Jakarta", price: 60000, type: "maroon", unit: "" },
+            { name: "Nasi Goreng Merah", price: 60000, type: "maroon", unit: "" },
+            { name: "Nasi Goreng Kampung", price: 60000, type: "maroon", unit: "" },
+            { name: "Nasi Goreng Yanchow", price: 65000, type: "maroon", unit: "" },
+            { name: "Nasi Putih", price: 15000, type: "maroon", unit: "" },
+            { name: "Aneka Sayur", price: 25000, type: "maroon", unit: "" },
+            { name: "Aneka Jus", price: 39500, type: "maroon", unit: "" },
+            { name: "Air Mineral", price: 15000, type: "maroon", unit: "" },
+            { name: "Es Teh Manis", price: 15000, type: "maroon", unit: "" },
+            { name: "Teh Panas Manis/Tawar", price: 12500, type: "maroon", unit: "" },
+            { name: "Aneka Buah Iris", price: 35000, type: "maroon", unit: "" },
+            { name: "Kepiting Olahan", price: 70000, type: "orange", unit: "/100g" },
+            { name: "Kerang Olahan", price: 6000, type: "orange", unit: "/100g" },
+            { name: "Ikan Baronang", price: 5000, type: "orange", unit: "/100g" },
+            { name: "Ikan Cepa", price: 4500, type: "orange", unit: "/100g" },
+            { name: "Ikan Kaneke", price: 6500, type: "orange", unit: "/100g" },
+            { name: "Ikan Bandeng", price: 3500, type: "orange", unit: "/100g" }
+        ];
+
+        let cart = [];
+        let curSubtotal = 0, curDiskon = 0, curServiceCharge = 0, curPb1 = 0, grandTotal = 0;
+        let currentItemForModal = null; 
+        let activeUserRole = ""; 
+        let activeUserName = "";
+
+        if (!safeGet("invoiceCounter")) safeSet("invoiceCounter", "0");
+        if (!safeGet("shiftTransactions")) safeSet("shiftTransactions", JSON.stringify([]));
+        if (!safeGet("openBills")) safeSet("openBills", JSON.stringify([]));
+        if (!safeGet("allHistoricalBills")) safeSet("allHistoricalBills", JSON.stringify([]));
+        if (!safeGet("shiftSummaries")) safeSet("shiftSummaries", JSON.stringify([]));
+
+        const formatRupiah = (angka) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(angka);
+
+        window.onload = () => { renderMenu(); };
+
+        const mulaiAplikasi = () => {
+            document.getElementById('splashScreen').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('splashScreen').style.display = 'none';
+                document.getElementById('loginScreen').style.display = 'flex';
+            }, 500);
+        };
+
+        const ubahPlaceholderPassword = () => {
+            let role = document.getElementById("loginRole").value;
+            let inputPass = document.getElementById("loginPassword");
+            let hint = document.getElementById("hintPassword");
+            
+            if (role === "admin") {
+                inputPass.placeholder = "Enter Administrator Password";
+                hint.innerText = "Special password required for administrator access";
+            } else {
+                inputPass.placeholder = "Password (Enter Student ID / NIM)";
+                hint.innerText = "Use your Student ID (NIM) for cashier login";
+            }
+        };
+
+        const prosesLogin = () => {
+            let u = document.getElementById("loginUsername").value.trim();
+            let role = document.getElementById("loginRole").value;
+            let p = document.getElementById("loginPassword").value.trim();
+            let err = document.getElementById("loginError");
+
+            if (u === "" || p === "") {
+                err.innerText = "Name and Password must be filled!";
+                err.style.display = "block"; return;
+            }
+
+            if (role === "admin") {
+                if (p !== "198612022015032003") {
+                    err.innerText = "Administrator Password incorrect!";
+                    err.style.display = "block"; return;
+                }
+            } else {
+                if (isNaN(p)) {
+                    err.innerText = "Cashier Password must be numbers (NIM)!";
+                    err.style.display = "block"; return;
+                }
+            }
+
+            activeUserRole = role; 
+            let labelPeran = role === "admin" ? "Admin" : "Cashier";
+            activeUserName = `${labelPeran} - ${u}`;
+            
+            err.style.display = "none";
+            document.getElementById("namaKasir").value = activeUserName;
+            document.getElementById("loginScreen").style.display = "none";
+            document.getElementById("mainApp").style.display = "flex";
+            renderCart(); 
+        };
+
+        const prosesLogout = () => {
+            if(confirm("End this roleplay session?")) {
+                bersihkanKeranjang();
+                activeUserRole = ""; activeUserName = "";
+                document.getElementById("loginUsername").value = "";
+                document.getElementById("loginPassword").value = "";
+                document.getElementById("loginRole").value = "kasir";
+                ubahPlaceholderPassword();
+                document.getElementById("mainApp").style.display = "none";
+                document.getElementById("loginScreen").style.display = "flex";
+            }
+        };
+
+        const renderMenu = () => {
+            menuItems.forEach((item) => {
+                const btn = document.createElement("button");
+                btn.className = `menu-btn btn-${item.type}`;
+                btn.innerHTML = `${item.name} <span>${formatRupiah(item.price)}${item.unit}</span>`;
+                btn.onclick = () => {
+                    currentItemForModal = item;
+                    if (item.type === "orange") {
+                        document.getElementById("inputGramasi").value = ""; 
+                        document.getElementById("gramasiModal").style.display = "flex";
+                    } else {
+                        document.getElementById("inputQty").value = "1"; 
+                        document.getElementById("qtyModal").style.display = "flex";
+                    }
+                };
+                document.getElementById("menuGrid").appendChild(btn);
+            });
+        };
+
+        const closeModal = (id) => document.getElementById(id).style.display = "none";
+        
+        const submitGramasi = () => { let b = parseFloat(document.getElementById("inputGramasi").value); if(b > 0) { tambahKeKeranjang(`${currentItemForModal.name} (${b}g)`, (currentItemForModal.price / 100) * b, 1); closeModal('gramasiModal'); }};
+        const submitQty = () => { let q = parseInt(document.getElementById("inputQty").value); if(q > 0) { tambahKeKeranjang(currentItemForModal.name, currentItemForModal.price, q); closeModal('qtyModal'); }};
+
+        const tambahKeKeranjang = (name, price, qty) => {
+            let existing = cart.find(c => c.name === name);
+            if (existing) { existing.qty += qty; existing.totalPrice += (price * qty); } 
+            else { cart.push({ name, basePrice: price, qty, totalPrice: price * qty }); }
+            renderCart();
+        };
+
+        const renderCart = () => {
+            const tbody = document.getElementById("cartTableBody");
+            tbody.innerHTML = ""; curSubtotal = 0;
+            
+            cart.forEach((item, i) => {
+                curSubtotal += item.totalPrice;
+                let voidBtn = "";
+                if (activeUserRole === 'admin') {
+                    voidBtn = `<button class="btn-delete" onclick="cart.splice(${i},1); renderCart();">X</button>`;
+                } else {
+                    voidBtn = `<button class="btn-delete" style="background:#06402b; border-color:#042f1e; color:#94a3b8;" onclick="alert('Access Denied! The VOID feature is restricted to the Administrator.');">X</button>`;
+                }
+                tbody.innerHTML += `<tr><td><span style="font-weight:600;">${item.name}</span><br><span style="font-size:12px; color:#cbd5e1;">x${item.qty} (@${formatRupiah(item.basePrice)})</span></td><td class="text-right">${formatRupiah(item.totalPrice)}</td><td class="text-right">${voidBtn}</td></tr>`;
+            });
+
+            let diskonPrc = parseFloat(document.getElementById("inputDiskon").value) || 0;
+            curDiskon = curSubtotal * (diskonPrc / 100);
+            let dpp = curSubtotal - curDiskon;
+            
+            curServiceCharge = dpp * 0.05; 
+            curPb1 = (dpp + curServiceCharge) * 0.10; 
+            grandTotal = dpp + curServiceCharge + curPb1;
+
+            document.getElementById("subtotalLabel").innerText = formatRupiah(curSubtotal);
+            document.getElementById("diskonRupiahLabel").innerText = `- ${formatRupiah(curDiskon)}`;
+            document.getElementById("serviceChargeLabel").innerText = formatRupiah(curServiceCharge);
+            document.getElementById("pb1Label").innerText = formatRupiah(curPb1);
+            document.getElementById("totalLabel").innerText = formatRupiah(grandTotal);
+            handleMetodeBayar();
+        };
+
+        const handleMetodeBayar = () => {
+            const inputBayar = document.getElementById("inputBayar");
+            if (document.getElementById("selectMetodeBayar").value !== "Cash") {
+                inputBayar.value = new Intl.NumberFormat('id-ID').format(Math.round(grandTotal));
+                inputBayar.setAttribute("readonly", true);
+            } else { inputBayar.removeAttribute("readonly"); }
+            hitungKembalian();
+        };
+
+        const hitungKembalian = () => {
+            let bayar = parseFloat(document.getElementById("inputBayar").value.replace(/[^0-9]/g, '')) || 0;
+            let kembali = bayar - grandTotal;
+            document.getElementById("kembalianLabel").innerText = formatRupiah(kembali);
+            document.getElementById("kembalianLabel").style.color = kembali < 0 ? "#f87171" : "#4ade80";
+        };
+        
+        document.getElementById("inputBayar").oninput = function() { let v = this.value.replace(/[^0-9]/g, ''); this.value = v ? new Intl.NumberFormat('id-ID').format(v) : ''; hitungKembalian(); };
+        document.getElementById("inputDiskon").oninput = renderCart;
+        
+        const batalkanSemua = () => { 
+            if (cart.length === 0) return;
+            if (activeUserRole !== 'admin') {
+                alert("Access Denied! The VOID feature is restricted to the Administrator.");
+                return;
+            }
+            if(confirm("Are you sure you want to cancel/VOID all orders in the cart?")) {
+                bersihkanKeranjang(); 
+            }
+        };
+
+        const bersihkanKeranjang = () => {
+            cart = []; 
+            document.getElementById("noMeja").value = ""; 
+            document.getElementById("inputDiskon").value = "0"; 
+            document.getElementById("inputBayar").value = ""; 
+            renderCart(); 
+        };
+
+        const simpanOpenBill = () => {
+            let noMeja = document.getElementById("noMeja").value;
+            if (!noMeja) return alert("Table Number must be filled!");
+            if (cart.length === 0) return alert("Cart is empty!");
+            
+            let openBills = JSON.parse(safeGet("openBills"));
+            let newBill = { id: Date.now(), meja: noMeja, kasir: activeUserName, time: new Date().toLocaleTimeString(), cart: JSON.parse(JSON.stringify(cart)), total: grandTotal };
+            openBills.push(newBill);
+            safeSet("openBills", JSON.stringify(openBills));
+            
+            setupPrintHeader("CHECKER", "UNPAID (OPEN BILL)");
+            window.print();
+            setTimeout(bersihkanKeranjang, 1000);
+            alert("Order for table " + noMeja + " saved.");
+        };
+
+        const prosesPembayaran = () => {
+            let noMeja = document.getElementById("noMeja").value;
+            if (!noMeja) return alert("Table Number must be filled!");
+            if (cart.length === 0) return alert("Cart is empty!");
+
+            let bayar = parseFloat(document.getElementById("inputBayar").value.replace(/[^0-9]/g, '')) || 0;
+            if (bayar < Math.round(grandTotal)) return alert("Insufficient payment amount!");
+
+            let count = parseInt(safeGet("invoiceCounter")) + 1;
+            safeSet("invoiceCounter", count);
+            let invoiceNum = `INV-${new Date().toISOString().slice(0,10).replace(/-/g,'')}-${count.toString().padStart(3, '0')}`;
+
+            let txs = JSON.parse(safeGet("shiftTransactions"));
+            txs.push({ invoice: invoiceNum, totalSales: curSubtotal, discount: curDiskon, serviceCharge: curServiceCharge, tax: curPb1, payment: grandTotal });
+            safeSet("shiftTransactions", JSON.stringify(txs));
+
+            let history = JSON.parse(safeGet("allHistoricalBills"));
+            history.push({ invoice: invoiceNum, meja: noMeja, waktu: new Date().toLocaleString(), detail: cart, payment: grandTotal });
+            safeSet("allHistoricalBills", JSON.stringify(history));
+
+            let openBills = JSON.parse(safeGet("openBills"));
+            openBills = openBills.filter(b => b.meja !== noMeja);
+            safeSet("openBills", JSON.stringify(openBills));
+
+            setupPrintHeader(invoiceNum, "PAID");
+            window.print();
+            setTimeout(bersihkanKeranjang, 1000);
+        };
+
+        const setupPrintHeader = (inv, status) => {
+            const infoHeader = document.getElementById("infoHeader");
+            infoHeader.setAttribute("data-invoice", inv);
+            infoHeader.setAttribute("data-meja", document.getElementById("noMeja").value);
+            infoHeader.setAttribute("data-pax", document.getElementById("jumlahTamu").value);
+            infoHeader.setAttribute("data-kasir", document.getElementById("namaKasir").value);
+            infoHeader.setAttribute("data-status", status);
+            infoHeader.setAttribute("data-date", new Date().toLocaleString());
+            document.body.classList.remove("print-report-mode");
+        };
+
+        const bukaHistory = () => {
+            let obs = JSON.parse(safeGet("openBills"));
+            let obTable = document.getElementById("openBillsTableBody");
+            obTable.innerHTML = obs.length ? "" : "<tr><td colspan='5' style='text-align:center;'>No pending orders</td></tr>";
+            obs.forEach(ob => {
+                obTable.innerHTML += `<tr><td>Table ${ob.meja}</td><td>${ob.kasir}</td><td>${ob.time}</td><td style="text-align:right;">${formatRupiah(ob.total)}</td>
+                <td style="text-align:right;"><button class="btn-action-small" onclick="tarikOpenBill(${ob.id})">Recall</button></td></tr>`;
+            });
+
+            let hists = JSON.parse(safeGet("allHistoricalBills"));
+            let hTable = document.getElementById("historyTableBody");
+            hTable.innerHTML = hists.length ? "" : "<tr><td colspan='4' style='text-align:center;'>No history</td></tr>";
+            hists.forEach(h => {
+                hTable.innerHTML += `<tr><td>${h.invoice}</td><td>Table ${h.meja}</td><td>${h.waktu}</td><td style="text-align:right;"><strong>${formatRupiah(h.payment)}</strong></td></tr>`;
+            });
+
+            document.getElementById("historyModal").style.display = "flex";
+        };
+
+        const tarikOpenBill = (id) => {
+            let obs = JSON.parse(safeGet("openBills"));
+            let bill = obs.find(b => b.id === id);
+            if(bill) {
+                cart = bill.cart;
+                document.getElementById("noMeja").value = bill.meja;
+                renderCart();
+                closeModal("historyModal");
+                alert("Table " + bill.meja + " recalled.");
+            }
+        };
+
+        const bukaLaporanShift = () => {
+            let txs = JSON.parse(safeGet("shiftTransactions"));
+            let tbody = document.getElementById("reportTableBody");
+            let tfoot = document.getElementById("reportTableFoot");
+            tbody.innerHTML = "";
+            let sumSales = 0, sumDisc = 0, sumSC = 0, sumTax = 0, sumPayment = 0;
+
+            if (txs.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;">No data</td></tr>`;
+            } else {
+                txs.forEach((t, i) => {
+                    sumSales += t.totalSales; sumDisc += t.discount; sumSC += t.serviceCharge; sumTax += t.tax; sumPayment += t.payment;
+                    tbody.innerHTML += `<tr><td>${i+1}</td><td>${t.invoice}</td><td>${formatRupiah(t.totalSales)}</td><td>${formatRupiah(t.discount)}</td><td>${formatRupiah(t.serviceCharge)}</td><td>${formatRupiah(t.tax)}</td><td><strong>${formatRupiah(t.payment)}</strong></td></tr>`;
+                });
+            }
+
+            tfoot.innerHTML = `<tr><th colspan="2">TOTAL</th><th>${formatRupiah(sumSales)}</th><th>${formatRupiah(sumDisc)}</th><th>${formatRupiah(sumSC)}</th><th>${formatRupiah(sumTax)}</th><th>${formatRupiah(sumPayment)}</th></tr>`;
+            document.getElementById("reportDateLabel").innerText = "Printed: " + new Date().toLocaleString();
+            document.getElementById("reportModal").style.display = "flex";
+        };
+
+        const cetakLaporan = () => { document.body.classList.add("print-report-mode"); window.print(); document.body.classList.remove("print-report-mode"); };
+
+        const resetShift = () => {
+            let txs = JSON.parse(safeGet("shiftTransactions"));
+            if (txs.length === 0) return alert("No data.");
+            
+            if (confirm("End shift and save today's data?")) {
+                let sumPayment = txs.reduce((sum, current) => sum + current.payment, 0);
+                let summaries = JSON.parse(safeGet("shiftSummaries"));
+                summaries.push({ date: new Date().toLocaleString(), totalTransactions: txs.length, totalRevenue: sumPayment });
+                safeSet("shiftSummaries", JSON.stringify(summaries));
+                safeSet("invoiceCounter", "0");
+                safeSet("shiftTransactions", JSON.stringify([]));
+                closeModal('reportModal');
+                alert("Shift closed.");
+            }
+        };
+    </script>
+</body>
+</html>
