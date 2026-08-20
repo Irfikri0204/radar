@@ -114,6 +114,38 @@ Apa pun tanpa izin tertulis dari Pemegang Hak Cipta.
         .data-table td:nth-child(1), .data-table td:nth-child(2) { text-align: left; }
         .btn-action-small { padding: 6px 10px; background: #10b981; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
 
+        #receiptPrintArea { display: none; }
+
+        @media print {
+            @page { size: 58mm auto; margin: 0; }
+            body { display: block; height: auto; overflow: visible; background: #fff !important; }
+            body > *:not(#receiptPrintArea) { display: none !important; }
+            #receiptPrintArea {
+                display: block !important;
+                width: 58mm;
+                padding: 2mm;
+                color: #000;
+                background: #fff;
+                font-family: 'Courier New', Courier, monospace;
+                font-size: 9.5px;
+                line-height: 1.25;
+                font-weight: 700;
+            }
+            #receiptPrintArea .receipt-logo {
+                display: block;
+                width: 32mm;
+                max-width: 85%;
+                height: auto;
+                margin: 0 auto 1mm;
+            }
+            #receiptPrintArea pre {
+                white-space: pre;
+                margin: 0;
+                padding: 0 0 4mm;
+                font: inherit;
+            }
+        }
+
         @media (max-width: 900px) {
             body { height: auto; min-height: 100vh; overflow-x: hidden; overflow-y: auto; }
             #mainApp { height: auto; min-height: 100vh; flex-direction: column; }
@@ -284,6 +316,8 @@ Apa pun tanpa izin tertulis dari Pemegang Hak Cipta.
             </div>
         </div>
     </div>
+
+    <div id="receiptPrintArea" aria-hidden="true"></div>
 
     <script>
         let memoryDb = {};
@@ -587,83 +621,20 @@ Apa pun tanpa izin tertulis dari Pemegang Hak Cipta.
 
         const cetakThermalViaIframe = (kontenTeks) => {
             return new Promise((resolve) => {
-                let printFrame = document.getElementById('thermalPrintFrame');
-                if (printFrame) {
-                    printFrame.remove();
-                }
-                printFrame = document.createElement('iframe');
-                printFrame.id = 'thermalPrintFrame';
-                printFrame.style.position = 'fixed';
-                printFrame.style.right = '0';
-                printFrame.style.bottom = '0';
-                printFrame.style.width = '0';
-                printFrame.style.height = '0';
-                printFrame.style.border = '0';
-                document.body.appendChild(printFrame);
-
-                const doc = printFrame.contentWindow.document;
-                doc.open();
-                doc.write(`
-                    <!DOCTYPE html>
-                    <html>
-                    <head>
-                        <title>Receipt</title>
-                        <style>
-                            @page {
-                                margin: 0 !important;
-                                size: auto;
-                            }
-                            * {
-                                box-sizing: border-box;
-                                margin: 0;
-                                padding: 0;
-                            }
-                            html, body {
-                                width: 100%;
-                                margin: 0;
-                                padding: 0;
-                                background: #fff;
-                                color: #000;
-                            }
-                            pre {
-                                font-family: 'Consolas', 'Courier New', Courier, monospace;
-                                font-size: 9.5px;
-                                line-height: 1.25;
-                                font-weight: 700;
-                                white-space: pre;
-                                width: 100%;
-                                margin: 0;
-                                padding: 2mm 0 4mm 0;
-                            }
-                            .receipt-logo {
-                                display: block;
-                                width: 32mm;
-                                max-width: 85%;
-                                height: auto;
-                                margin: 2mm auto 1mm;
-                            }
-                        </style>
-                    </head>
-                    <body>
-                        <img id="receiptLogo" class="receipt-logo" src="${new URL('logo.png.png', document.baseURI).href}" alt="Bugis Restaurant">
-                        <pre>${kontenTeks}</pre>
-                    </body>
-                    </html>
-                `);
-                doc.close();
-
-                const printFrameWhenReady = () => {
-                    printFrame.contentWindow.focus();
-                    printFrame.contentWindow.print();
-                    resolve(true);
+                const area = document.getElementById('receiptPrintArea');
+                area.innerHTML = '<img class="receipt-logo" src="logo.png.png" alt="Bugis Restaurant"><pre></pre>';
+                area.querySelector('pre').textContent = kontenTeks;
+                area.setAttribute('aria-hidden', 'false');
+                const cleanup = () => {
+                    area.style.display = 'none';
+                    area.setAttribute('aria-hidden', 'true');
                 };
-                const logo = doc.getElementById('receiptLogo');
-                if (logo && !logo.complete) {
-                    logo.addEventListener('load', () => setTimeout(printFrameWhenReady, 100), { once: true });
-                    logo.addEventListener('error', printFrameWhenReady, { once: true });
-                } else {
-                    setTimeout(printFrameWhenReady, 250);
-                }
+                window.addEventListener('afterprint', cleanup, { once: true });
+                area.style.display = 'block';
+                requestAnimationFrame(() => {
+                    window.print();
+                    resolve(true);
+                });
             });
         };
 
