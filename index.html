@@ -113,6 +113,50 @@ Apa pun tanpa izin tertulis dari Pemegang Hak Cipta.
         .data-table th { background-color: #f1f5f9; text-align: center; font-weight: bold; }
         .data-table td:nth-child(1), .data-table td:nth-child(2) { text-align: left; }
         .btn-action-small { padding: 6px 10px; background: #10b981; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+
+        @media (max-width: 900px) {
+            body { height: auto; min-height: 100vh; overflow-x: hidden; overflow-y: auto; }
+            #mainApp { height: auto; min-height: 100vh; flex-direction: column; }
+            .left-panel, .right-panel { width: 100%; min-width: 0; }
+            .left-panel { min-height: auto; padding: 20px; }
+            .right-panel { min-height: 100vh; padding: 20px; border-left: 0; border-top: 2px solid var(--gold-accent); }
+            .menu-grid { flex: none; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); }
+            .cart-container { flex: none; min-height: 180px; max-height: 38vh; }
+        }
+
+        @media (max-width: 600px) {
+            .fullscreen-overlay { padding: 20px; overflow-y: auto; }
+            .splash-content h1 { font-size: 34px; }
+            .splash-content img { max-width: 180px; }
+            .btn-start { font-size: 20px; padding: 13px 38px; margin-top: 28px; }
+            .login-box { width: min(100%, 350px); padding: 28px 20px; }
+            .left-panel, .right-panel { padding: 16px; }
+            h1 { font-size: 22px; line-height: 1.25; gap: 12px; align-items: flex-start; }
+            .btn-logout { flex: 0 0 auto; font-size: 12px; padding: 7px 10px; }
+            .menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+            .menu-btn { min-height: 88px; padding: 14px 8px; font-size: 13px; }
+            .menu-btn span { font-size: 11px; margin-top: 6px; padding: 3px 6px; }
+            .info-header { flex-direction: column; gap: 10px; margin-bottom: 14px; }
+            .header-col { gap: 10px; }
+            .input-label { min-width: 58px; padding: 11px 7px; font-size: 11px; }
+            .input-group input, .input-group select { min-width: 0; padding: 11px 8px; font-size: 13px; }
+            .cart-container { padding: 10px; max-height: 32vh; margin-bottom: 14px; }
+            th, td { padding: 8px 5px; font-size: 12px; }
+            th { font-size: 10px; }
+            .calculation-area { padding: 12px; margin-bottom: 14px; }
+            .calc-row { gap: 10px; font-size: 13px; }
+            .calc-row > span:last-child, .calc-row input, .calc-row select { max-width: 58%; }
+            .total-row { font-size: 19px; }
+            .bayar-row input { width: 100px; font-size: 14px; }
+            .action-buttons { grid-template-columns: 1fr; gap: 8px; }
+            .action-buttons button, .btn-report { grid-column: auto; padding: 13px 10px; font-size: 13px; }
+            .modal-overlay { padding: 16px; }
+            .modal-content, .modal-large .modal-content { width: 100%; max-width: 100%; padding: 18px; max-height: 92vh; }
+            .modal-actions { flex-wrap: wrap; }
+            .modal-actions button { min-width: 120px; }
+            .data-table { display: block; overflow-x: auto; white-space: nowrap; font-size: 12px; }
+            .data-table th, .data-table td { padding: 8px 7px; }
+        }
     </style>
 </head>
 <body>
